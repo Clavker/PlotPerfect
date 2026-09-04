@@ -11,10 +11,10 @@ from typing import List, Tuple
 
 
 def get_base_path():
-    """Получить базовый путь для файлов."""
     if getattr(sys, 'frozen', False):
         return os.path.dirname(sys.executable)
     else:
+        # numbering_app.py лежит в корне проекта
         return os.path.dirname(os.path.abspath(__file__))
 
 
@@ -27,7 +27,7 @@ class AutoCADHandler:
     def connect(self) -> bool:
         try:
             pythoncom.CoInitialize()
-            progids = ["AutoCAD.Application.24", "AutoCAD.Application"]
+            progids = ["AutoCAD.Application.25", "AutoCAD.Application.24", "AutoCAD.Application"]
             for progid in progids:
                 try:
                     self.acad = comtypes.client.GetActiveObject(progid)

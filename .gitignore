@@ -25,3 +25,12 @@ build/
 *.log
 output/
 temp/
+
+echo "AutoCAD_Numbering.exe" >> .gitignore
+echo "dist/" >> .gitignore
+echo "build/" >> .gitignore
+echo "*.spec" >> .gitignore
+
+echo "run_main_admin.bat" >> .gitignore
+echo "run_numbering_admin.bat" >> .gitignore
+echo "*.vbs" >> .gitignore

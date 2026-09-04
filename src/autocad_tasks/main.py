@@ -15,11 +15,14 @@ from autocad_tasks.tasks.task5 import Task5
 def get_base_path():
     """Получить базовый путь для файлов (работает и для exe и для скрипта)."""
     if getattr(sys, 'frozen', False):
-        # Запущено как exe
         return os.path.dirname(sys.executable)
     else:
-        # Запущено как скрипт
-        return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        # main.py лежит в src/autocad_tasks/, нужно подняться на 2 уровня до корня проекта
+        path = os.path.abspath(__file__)
+        path = os.path.dirname(path)  # src/autocad_tasks
+        path = os.path.dirname(path)  # src
+        path = os.path.dirname(path)  # корень проекта (RunPlot)
+        return path
 
 
 class AutoCADTasksApp:
