@@ -1,0 +1,5 @@
+(defun c:SETACTIVELAYOUT ( name / ctab)
+  (setq ctab (getvar "ctab"))
+  (setvar "ctab" name)
+  (princ (strcat "\nЛист переключен на: " name))
+)

@@ -10,6 +10,7 @@ from autocad_tasks.tasks.task2 import Task2
 from autocad_tasks.tasks.task3 import Task3
 from autocad_tasks.tasks.task4 import Task4
 from autocad_tasks.tasks.task5 import Task5
+from autocad_tasks.layout_manager.window import LayoutManagerWindow
 
 
 def get_base_path():
@@ -66,24 +67,54 @@ class AutoCADTasksApp:
             messagebox.showerror("Ошибка",
                                  f"Не удалось запустить автонумерацию: {e}")
 
+    def show_notification(self, message, duration=3000):
+        """Показать небольшое уведомление в правом нижнем углу."""
+        import tkinter as tk
+        label = tk.Label(
+            self.root, text=message,
+            bg="lightblue", fg="black",
+            padx=10, pady=5
+        )
+        label.pack(side="bottom", anchor="e", padx=10, pady=10)
+        self.root.after(duration, label.destroy)
+
     def create_widgets(self):
+        # Создаем notebook с вкладками
+        notebook = ttk.Notebook(self.root)
+        notebook.pack(fill=tk.BOTH, expand=True)
+
+        # Вкладка "Подготовка печати"
+        tasks_tab = ttk.Frame(notebook)
+        # Вкладка "Менеджер листов"
+        layout_tab = ttk.Frame(notebook)
+        notebook.add(tasks_tab, text="Подготовка печати")
+        notebook.add(layout_tab, text="Менеджер листов")
+
+        # Вкладка "Автонумерация"
+        numbering_tab = ttk.Frame(notebook)
+        notebook.add(numbering_tab, text="Автонумерация")
+
+        # Содержимое вкладки задач
+        self._create_tasks_ui(tasks_tab)
+
+        # Вкладка менеджера листов
+        layout_manager = LayoutManagerWindow(layout_tab)
+        layout_manager.notifier = self
+        layout_manager.pack(fill=tk.BOTH, expand=True)
+
+        # Вкладка автонумерации
+        ttk.Button(numbering_tab, text="Открыть автонумерацию",
+                    command=self.open_numbering_window).pack(pady=10)
+
+    def _create_tasks_ui(self, parent):
         # Верхняя панель с кнопками
-        top_frame = ttk.Frame(self.root)
+        top_frame = ttk.Frame(parent)
         top_frame.pack(fill=tk.X, padx=10, pady=10)
 
         self.auto_btn = ttk.Button(
             top_frame, text="🚀 AUTO", command=self.run_all_tasks, width=15
         )
         self.auto_btn.pack(side=tk.LEFT, padx=5)
-
-        # Кнопка для вызова автонумерации
-        self.numeration_btn = ttk.Button(
-            top_frame,
-            text="🔢 Автонумерация",
-            command=self.open_numbering_window,
-            width=18
-        )
-        self.numeration_btn.pack(side=tk.LEFT, padx=5)
 
         info_label = ttk.Label(
             top_frame,
@@ -101,15 +132,15 @@ class AutoCADTasksApp:
         )
         self.optimization_status.pack(side=tk.RIGHT, padx=10)
 
-        ttk.Separator(self.root, orient="horizontal").pack(fill=tk.X, padx=10,
-                                                           pady=5)
+        ttk.Separator(parent, orient="horizontal").pack(fill=tk.X, padx=10,
+                                                        pady=5)
 
         tasks_label = ttk.Label(
-            self.root, text="📋 Доступные задачи:", font=("Arial", 10, "bold")
+            parent, text="📋 Доступные задачи:", font=("Arial", 10, "bold")
         )
         tasks_label.pack(anchor=tk.W, padx=10, pady=(10, 5))
 
-        self.tasks_frame = ttk.Frame(self.root)
+        self.tasks_frame = ttk.Frame(parent)
         self.tasks_frame.pack(fill=tk.X, padx=10, pady=5)
 
         # Добавление задачи 1
@@ -147,11 +178,11 @@ class AutoCADTasksApp:
             "Применение команды AUDIT - проверка и автоматическое исправление ошибок чертежа",
         )
 
-        ttk.Separator(self.root, orient="horizontal").pack(fill=tk.X, padx=10,
-                                                           pady=5)
+        ttk.Separator(parent, orient="horizontal").pack(fill=tk.X, padx=10,
+                                                        pady=5)
 
         # Панель для лога с кнопкой очистки
-        log_panel = ttk.Frame(self.root)
+        log_panel = ttk.Frame(parent)
         log_panel.pack(fill=tk.X, padx=10, pady=(10, 5))
 
         log_label = ttk.Label(
@@ -169,7 +200,7 @@ class AutoCADTasksApp:
         clear_btn.pack(side=tk.RIGHT, padx=(0, 0))
 
         # Создаем текстовое поле с прокруткой
-        text_frame = ttk.Frame(self.root)
+        text_frame = ttk.Frame(parent)
         text_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
 
         self.log_text = scrolledtext.ScrolledText(
